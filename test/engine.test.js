@@ -16,7 +16,7 @@ test('U-10 500 invitations take 5 working days', () => { const r = E.planInvites
 test('U-11 repeated and wrong emails are not planned (US-09)', () => { const r = E.planInvites('a@x.com A@x.com a@b..com .a@x.com a..b@x.com a@-x.com no', '2026-11-19'); assert.deepEqual(r.valid, ['a@x.com']); assert.equal(r.duplicates, 1); assert.equal(r.invalid.length, 5); });
 test('U-12 public holidays are skipped (US-09)', () => { const r = E.planInvites('a@x.com b@x.com', '2026-12-31', 1); assert.deepEqual(r.days.map(d => d.date), ['2026-12-31','2027-01-04']); });
 test('U-13 a vacancy without a salary is shown', () => assert.ok(E.salaryOk(P, {min:null, max:null})));
-test('U-14 usage CSV: good lines are added up, wrong lines are named, download and upload give the same data', () => {
+test('U-15 usage CSV: good lines are added up, wrong lines are named, download and upload give the same data', () => {
   const r = E.readUsage('# Sample\ndate,event,count\n2026-12-02,visit,4\n2026-12-01,visit,3\n2026-12-01,visit,2\n');
   assert.equal(r.note, 'Sample'); assert.deepEqual(r.rows, [{day:'2026-12-01',name:'visit',n:5},{day:'2026-12-02',name:'visit',n:4}]);
   assert.deepEqual(E.readUsage(E.writeUsage(r.rows)).rows, r.rows);

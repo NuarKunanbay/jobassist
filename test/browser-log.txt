@@ -1,0 +1,13 @@
+# 12 of 12 passed
+ok E-01 Quiz to profile, the loading screen is shown (UX-01)
+ok E-02 Page refresh keeps quiz answers and the step (BUG-02)
+ok E-03 Wrong salary range stops the quiz (UX-02)
+ok E-04 The work format filter is a hard filter (BUG-01)
+ok E-05 The letter uses the profile and the vacancy, edits are kept
+ok E-06 A letter over one page can not be sent until it is shortened (CL-01)
+ok E-07 Every vacancy has a link to its source
+ok E-08 A saved application and its status survive a refresh
+ok E-09 500 invitations get a five-day sending plan (US-09)
+ok E-10 "Delete my data" removes the answers and applications
+ok E-11 The offline file makes no network requests and no page has script errors
+ok E-12 Every page fits a 390 px phone screen

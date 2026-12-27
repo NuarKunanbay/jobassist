@@ -6,11 +6,11 @@
  ],
  "timezone": "utc",
  "schemaVersion": 41,
- "version": 1,
+ "version": 2,
  "editable": false,
  "refresh": "1m",
  "time": {
-  "from": "now-30d",
+  "from": "now-6d",
   "to": "now"
  },
  "panels": [
@@ -21,7 +21,7 @@
    "gridPos": {
     "x": 0,
     "y": 0,
-    "w": 6,
+    "w": 4,
     "h": 4
    },
    "datasource": {
@@ -36,8 +36,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit'",
-     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit'",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n",
      "timeColumns": [
       "time"
      ]
@@ -67,11 +67,11 @@
   {
    "id": 2,
    "type": "stat",
-   "title": "New accounts",
+   "title": "Visitors who finish the quiz",
    "gridPos": {
-    "x": 6,
+    "x": 4,
     "y": 0,
-    "w": 6,
+    "w": 5,
     "h": 4
    },
    "datasource": {
@@ -86,8 +86,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='account'",
-     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='account'",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)/COALESCE((SELECT n FROM t WHERE name='visit'),0)) END AS n",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)/COALESCE((SELECT n FROM t WHERE name='visit'),0)) END AS n",
      "timeColumns": [
       "time"
      ]
@@ -109,7 +109,10 @@
      "color": {
       "mode": "fixed",
       "fixedColor": "#2A5F8A"
-     }
+     },
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data"
     },
     "overrides": []
    }
@@ -117,11 +120,11 @@
   {
    "id": 3,
    "type": "stat",
-   "title": "Applications",
+   "title": "Of these, open a letter",
    "gridPos": {
-    "x": 12,
+    "x": 9,
     "y": 0,
-    "w": 6,
+    "w": 5,
     "h": 4
    },
    "datasource": {
@@ -136,8 +139,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='applied'",
-     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='applied'",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='letter'),0)/COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)) END AS n",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='letter'),0)/COALESCE((SELECT n FROM t WHERE name='quiz_done'),0)) END AS n",
      "timeColumns": [
       "time"
      ]
@@ -159,7 +162,10 @@
      "color": {
       "mode": "fixed",
       "fixedColor": "#2A5F8A"
-     }
+     },
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data"
     },
     "overrides": []
    }
@@ -167,11 +173,11 @@
   {
    "id": 4,
    "type": "stat",
-   "title": "AI texts written",
+   "title": "Visitors who create an account",
    "gridPos": {
-    "x": 18,
+    "x": 14,
     "y": 0,
-    "w": 6,
+    "w": 5,
     "h": 4
    },
    "datasource": {
@@ -186,8 +192,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='ai_text'",
-     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='ai_text'",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='account'),0)/COALESCE((SELECT n FROM t WHERE name='visit'),0)) END AS n",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)=0 THEN NULL ELSE MIN(100.0,100.0*COALESCE((SELECT n FROM t WHERE name='account'),0)/COALESCE((SELECT n FROM t WHERE name='visit'),0)) END AS n",
      "timeColumns": [
       "time"
      ]
@@ -209,75 +215,23 @@
      "color": {
       "mode": "fixed",
       "fixedColor": "#2A5F8A"
-     }
+     },
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data"
     },
     "overrides": []
    }
   },
   {
    "id": 5,
-   "type": "timeseries",
-   "title": "Visitors by day",
+   "type": "stat",
+   "title": "AI requests that work",
    "gridPos": {
-    "x": 0,
-    "y": 4,
-    "w": 24,
-    "h": 8
-   },
-   "datasource": {
-    "type": "frser-sqlite-datasource",
-    "uid": "jobassist"
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "datasource": {
-      "type": "frser-sqlite-datasource",
-      "uid": "jobassist"
-     },
-     "queryType": "time series",
-     "queryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage WHERE name='visit' AND usage.day=d.day),0) AS Visitors FROM d ORDER BY day",
-     "rawQueryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage WHERE name='visit' AND usage.day=d.day),0) AS Visitors FROM d ORDER BY day",
-     "timeColumns": [
-      "time"
-     ]
-    }
-   ],
-   "options": {
-    "legend": {
-     "showLegend": false
-    },
-    "tooltip": {
-     "mode": "single"
-    }
-   },
-   "fieldConfig": {
-    "defaults": {
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "#2A5F8A"
-     },
-     "min": 0,
-     "decimals": 0,
-     "custom": {
-      "drawStyle": "bars",
-      "fillOpacity": 100,
-      "lineWidth": 0,
-      "barWidthFactor": 0.7
-     }
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 6,
-   "type": "bargauge",
-   "title": "Where people stop",
-   "gridPos": {
-    "x": 0,
-    "y": 12,
-    "w": 12,
-    "h": 9
+    "x": 19,
+    "y": 0,
+    "w": 5,
+    "h": 4
    },
    "datasource": {
     "type": "frser-sqlite-datasource",
@@ -291,8 +245,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "WITH e(k,label,o) AS (VALUES ('visit','Opened the site',0),('quiz_start','Started the quiz',1),('quiz_done','Finished the quiz',2),('matches','Looked at matches',3),('letter','Opened a letter',4),('applied','Saved an application',5)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
-     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('visit','Opened the site',0),('quiz_start','Started the quiz',1),('quiz_done','Finished the quiz',2),('matches','Looked at matches',3),('letter','Opened a letter',4),('applied','Saved an application',5)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='ai_text'),0)+COALESCE((SELECT n FROM t WHERE name='ai_failed'),0)=0 THEN NULL ELSE 100.0*COALESCE((SELECT n FROM t WHERE name='ai_text'),0)/(COALESCE((SELECT n FROM t WHERE name='ai_text'),0)+COALESCE((SELECT n FROM t WHERE name='ai_failed'),0)) END AS n",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name) SELECT CASE WHEN COALESCE((SELECT n FROM t WHERE name='ai_text'),0)+COALESCE((SELECT n FROM t WHERE name='ai_failed'),0)=0 THEN NULL ELSE 100.0*COALESCE((SELECT n FROM t WHERE name='ai_text'),0)/(COALESCE((SELECT n FROM t WHERE name='ai_text'),0)+COALESCE((SELECT n FROM t WHERE name='ai_failed'),0)) END AS n",
      "timeColumns": [
       "time"
      ]
@@ -300,14 +254,14 @@
    ],
    "options": {
     "reduceOptions": {
-     "values": true,
-     "calcs": []
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
     },
-    "orientation": "horizontal",
-    "displayMode": "basic",
-    "showUnfilled": true,
-    "valueMode": "text",
-    "sizing": "auto"
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
    },
    "fieldConfig": {
     "defaults": {
@@ -315,18 +269,79 @@
       "mode": "fixed",
       "fixedColor": "#2A5F8A"
      },
-     "min": 0
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data"
     },
     "overrides": []
    }
   },
   {
+   "id": 6,
+   "type": "table",
+   "title": "What the numbers say",
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 9
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f)\nSELECT 'Where do we lose most people?' AS Question, COALESCE((SELECT (was-n) || ' of ' || was || ' people stop between “' || prev || '” and “' || label || '”' FROM g WHERE was>n ORDER BY was-n DESC, o LIMIT 1),'No data') AS Answer\nUNION ALL SELECT 'Which step has the worst rate?', COALESCE((SELECT 'Only ' || CAST(ROUND(100.0*n/was) AS INTEGER) || '% go from “' || prev || '” to “' || label || '”' FROM g WHERE was>=5 AND was>n ORDER BY 1.0*n/was, o LIMIT 1),'Not enough visitors yet')\nUNION ALL SELECT 'How many visitors reach the end?', COALESCE((SELECT n FROM t WHERE name='applied'),0) || ' of ' || COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' save an application'\nUNION ALL SELECT 'Which device matters most?', (SELECT CASE WHEN SUM(n) OVER ()=0 THEN 'No data' ELSE '' || l || ': ' || CAST(ROUND(100.0*n/SUM(n) OVER ()) AS INTEGER) || '% of visitors' END FROM (SELECT 'Phone' AS l, COALESCE((SELECT n FROM t WHERE name='phone'),0) AS n UNION ALL SELECT 'Computer' AS l, COALESCE((SELECT n FROM t WHERE name='computer'),0) AS n) ORDER BY n DESC LIMIT 1)\nUNION ALL SELECT 'Where do people come from?', (SELECT CASE WHEN SUM(n) OVER ()=0 THEN 'No data' ELSE 'Mostly ' || l || ': ' || CAST(ROUND(100.0*n/SUM(n) OVER ()) AS INTEGER) || '% of visitors' END FROM (SELECT 'a direct link or an app' AS l, COALESCE((SELECT n FROM t WHERE name='from_direct'),0) AS n UNION ALL SELECT 'search' AS l, COALESCE((SELECT n FROM t WHERE name='from_search'),0) AS n UNION ALL SELECT 'social networks' AS l, COALESCE((SELECT n FROM t WHERE name='from_social'),0) AS n UNION ALL SELECT 'other sites' AS l, COALESCE((SELECT n FROM t WHERE name='from_site'),0) AS n) ORDER BY n DESC LIMIT 1)\nUNION ALL SELECT 'Is somebody guessing passwords?', COALESCE((SELECT n FROM t WHERE name='login_failed'),0) || ' wrong passwords. Blocked attempts: ' || COALESCE((SELECT n FROM t WHERE name='blocked'),0)\nUNION ALL SELECT 'Can we trust these numbers?', CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)<100 THEN 'Careful: only ' || COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' visitors. Our own tests are included' ELSE COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' visitors. Our own tests are included' END",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f)\nSELECT 'Where do we lose most people?' AS Question, COALESCE((SELECT (was-n) || ' of ' || was || ' people stop between “' || prev || '” and “' || label || '”' FROM g WHERE was>n ORDER BY was-n DESC, o LIMIT 1),'No data') AS Answer\nUNION ALL SELECT 'Which step has the worst rate?', COALESCE((SELECT 'Only ' || CAST(ROUND(100.0*n/was) AS INTEGER) || '% go from “' || prev || '” to “' || label || '”' FROM g WHERE was>=5 AND was>n ORDER BY 1.0*n/was, o LIMIT 1),'Not enough visitors yet')\nUNION ALL SELECT 'How many visitors reach the end?', COALESCE((SELECT n FROM t WHERE name='applied'),0) || ' of ' || COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' save an application'\nUNION ALL SELECT 'Which device matters most?', (SELECT CASE WHEN SUM(n) OVER ()=0 THEN 'No data' ELSE '' || l || ': ' || CAST(ROUND(100.0*n/SUM(n) OVER ()) AS INTEGER) || '% of visitors' END FROM (SELECT 'Phone' AS l, COALESCE((SELECT n FROM t WHERE name='phone'),0) AS n UNION ALL SELECT 'Computer' AS l, COALESCE((SELECT n FROM t WHERE name='computer'),0) AS n) ORDER BY n DESC LIMIT 1)\nUNION ALL SELECT 'Where do people come from?', (SELECT CASE WHEN SUM(n) OVER ()=0 THEN 'No data' ELSE 'Mostly ' || l || ': ' || CAST(ROUND(100.0*n/SUM(n) OVER ()) AS INTEGER) || '% of visitors' END FROM (SELECT 'a direct link or an app' AS l, COALESCE((SELECT n FROM t WHERE name='from_direct'),0) AS n UNION ALL SELECT 'search' AS l, COALESCE((SELECT n FROM t WHERE name='from_search'),0) AS n UNION ALL SELECT 'social networks' AS l, COALESCE((SELECT n FROM t WHERE name='from_social'),0) AS n UNION ALL SELECT 'other sites' AS l, COALESCE((SELECT n FROM t WHERE name='from_site'),0) AS n) ORDER BY n DESC LIMIT 1)\nUNION ALL SELECT 'Is somebody guessing passwords?', COALESCE((SELECT n FROM t WHERE name='login_failed'),0) || ' wrong passwords. Blocked attempts: ' || COALESCE((SELECT n FROM t WHERE name='blocked'),0)\nUNION ALL SELECT 'Can we trust these numbers?', CASE WHEN COALESCE((SELECT n FROM t WHERE name='visit'),0)<100 THEN 'Careful: only ' || COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' visitors. Our own tests are included' ELSE COALESCE((SELECT n FROM t WHERE name='visit'),0) || ' visitors. Our own tests are included' END",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "showHeader": false,
+    "cellHeight": "sm"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "custom": {
+      "align": "left"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Question"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 330
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "id": 7,
    "type": "bargauge",
-   "title": "Where visitors come from",
+   "title": "How many people reach each step",
    "gridPos": {
-    "x": 12,
-    "y": 12,
+    "x": 0,
+    "y": 13,
     "w": 12,
     "h": 9
    },
@@ -342,8 +357,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "WITH e(k,label,o) AS (VALUES ('from_direct','Typed the address or an app',0),('from_search','Search',1),('from_social','Social networks',2),('from_site','Other sites',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
-     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('from_direct','Typed the address or an app',0),('from_search','Search',1),('from_social','Social networks',2),('from_site','Other sites',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f) SELECT label, n FROM f ORDER BY o",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f) SELECT label, n FROM f ORDER BY o",
      "timeColumns": [
       "time"
      ]
@@ -374,12 +389,13 @@
   {
    "id": 8,
    "type": "bargauge",
-   "title": "Device",
+   "title": "How many go on to this step from the one before",
+   "description": "Red: fewer than half of the people go on. This is the first place to improve.",
    "gridPos": {
-    "x": 0,
-    "y": 21,
+    "x": 12,
+    "y": 13,
     "w": 12,
-    "h": 6
+    "h": 9
    },
    "datasource": {
     "type": "frser-sqlite-datasource",
@@ -393,8 +409,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "WITH e(k,label,o) AS (VALUES ('phone','Phone',0),('computer','Computer',1)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
-     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('phone','Phone',0),('computer','Computer',1)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f) SELECT label, CASE WHEN was=0 THEN 0 ELSE MIN(100.0,100.0*n/was) END AS n FROM g WHERE o>0 ORDER BY o",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), f AS (SELECT 0 AS o, 'Opened the site' AS label, COALESCE((SELECT n FROM t WHERE name='visit'),0) AS n UNION ALL SELECT 1 AS o, 'Started the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_start'),0) AS n UNION ALL SELECT 2 AS o, 'Finished the quiz' AS label, COALESCE((SELECT n FROM t WHERE name='quiz_done'),0) AS n UNION ALL SELECT 3 AS o, 'Looked at matches' AS label, COALESCE((SELECT n FROM t WHERE name='matches'),0) AS n UNION ALL SELECT 4 AS o, 'Opened a letter' AS label, COALESCE((SELECT n FROM t WHERE name='letter'),0) AS n UNION ALL SELECT 5 AS o, 'Saved an application' AS label, COALESCE((SELECT n FROM t WHERE name='applied'),0) AS n), g AS (SELECT o, label, n, LAG(n) OVER (ORDER BY o) AS was, LAG(label) OVER (ORDER BY o) AS prev FROM f) SELECT label, CASE WHEN was=0 THEN 0 ELSE MIN(100.0,100.0*n/was) END AS n FROM g WHERE o>0 ORDER BY o",
      "timeColumns": [
       "time"
      ]
@@ -414,23 +430,215 @@
    "fieldConfig": {
     "defaults": {
      "color": {
-      "mode": "fixed",
-      "fixedColor": "#2A5F8A"
+      "mode": "thresholds"
      },
-     "min": 0
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data",
+     "min": 0,
+     "max": 100,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#C4401C",
+        "value": null
+       },
+       {
+        "color": "#2A5F8A",
+        "value": 50
+       }
+      ]
+     }
     },
     "overrides": []
    }
   },
   {
    "id": 9,
-   "type": "bargauge",
-   "title": "Security and errors",
+   "type": "timeseries",
+   "title": "Visitors and finished quizzes by day",
+   "gridPos": {
+    "x": 0,
+    "y": 22,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "time series",
+     "queryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='visit' AND u.day=d.day),0) AS \"Visitors\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_done' AND u.day=d.day),0) AS \"Finished the quiz\" FROM d ORDER BY day",
+     "rawQueryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='visit' AND u.day=d.day),0) AS \"Visitors\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_done' AND u.day=d.day),0) AS \"Finished the quiz\" FROM d ORDER BY day",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "legend": {
+     "showLegend": true,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 100,
+      "lineWidth": 0,
+      "barWidthFactor": 0.7
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Visitors"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9AA3B2"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Finished the quiz"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#2A5F8A"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "AI texts and failures by day",
    "gridPos": {
     "x": 12,
-    "y": 21,
+    "y": 22,
     "w": 12,
-    "h": 6
+    "h": 8
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "time series",
+     "queryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_text' AND u.day=d.day),0) AS \"AI texts\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_failed' AND u.day=d.day),0)+COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='error' AND u.day=d.day),0) AS \"Failures\" FROM d ORDER BY day",
+     "rawQueryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_text' AND u.day=d.day),0) AS \"AI texts\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_failed' AND u.day=d.day),0)+COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='error' AND u.day=d.day),0) AS \"Failures\" FROM d ORDER BY day",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "legend": {
+     "showLegend": true,
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 100,
+      "lineWidth": 0,
+      "barWidthFactor": 0.7
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "AI texts"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#2A5F8A"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Failures"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#C4401C"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 11,
+   "type": "bargauge",
+   "title": "Where visitors come from",
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 12,
+    "h": 7
    },
    "datasource": {
     "type": "frser-sqlite-datasource",
@@ -444,8 +652,8 @@
       "uid": "jobassist"
      },
      "queryType": "table",
-     "queryText": "WITH e(k,label,o) AS (VALUES ('login_failed','Wrong passwords',0),('blocked','Blocked by limits',1),('ai_failed','AI requests that failed',2),('error','Server errors',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
-     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('login_failed','Wrong passwords',0),('blocked','Blocked by limits',1),('ai_failed','AI requests that failed',2),('error','Server errors',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), s AS (SELECT * FROM (SELECT 0 AS o, 'Direct link or an app' AS label, COALESCE((SELECT n FROM t WHERE name='from_direct'),0) AS n UNION ALL SELECT 1 AS o, 'Search' AS label, COALESCE((SELECT n FROM t WHERE name='from_search'),0) AS n UNION ALL SELECT 2 AS o, 'Social networks' AS label, COALESCE((SELECT n FROM t WHERE name='from_social'),0) AS n UNION ALL SELECT 3 AS o, 'Other sites' AS label, COALESCE((SELECT n FROM t WHERE name='from_site'),0) AS n)) SELECT label, CASE WHEN (SELECT SUM(n) FROM s)=0 THEN 0 ELSE 100.0*n/(SELECT SUM(n) FROM s) END AS n FROM s ORDER BY o",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), s AS (SELECT * FROM (SELECT 0 AS o, 'Direct link or an app' AS label, COALESCE((SELECT n FROM t WHERE name='from_direct'),0) AS n UNION ALL SELECT 1 AS o, 'Search' AS label, COALESCE((SELECT n FROM t WHERE name='from_search'),0) AS n UNION ALL SELECT 2 AS o, 'Social networks' AS label, COALESCE((SELECT n FROM t WHERE name='from_social'),0) AS n UNION ALL SELECT 3 AS o, 'Other sites' AS label, COALESCE((SELECT n FROM t WHERE name='from_site'),0) AS n)) SELECT label, CASE WHEN (SELECT SUM(n) FROM s)=0 THEN 0 ELSE 100.0*n/(SELECT SUM(n) FROM s) END AS n FROM s ORDER BY o",
      "timeColumns": [
       "time"
      ]
@@ -468,7 +676,109 @@
       "mode": "fixed",
       "fixedColor": "#2A5F8A"
      },
-     "min": 0
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 12,
+   "type": "bargauge",
+   "title": "Device",
+   "gridPos": {
+    "x": 12,
+    "y": 30,
+    "w": 12,
+    "h": 7
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), s AS (SELECT * FROM (SELECT 0 AS o, 'Phone' AS label, COALESCE((SELECT n FROM t WHERE name='phone'),0) AS n UNION ALL SELECT 1 AS o, 'Computer' AS label, COALESCE((SELECT n FROM t WHERE name='computer'),0) AS n)) SELECT label, CASE WHEN (SELECT SUM(n) FROM s)=0 THEN 0 ELSE 100.0*n/(SELECT SUM(n) FROM s) END AS n FROM s ORDER BY o",
+     "rawQueryText": "WITH t AS (SELECT name, SUM(n) AS n FROM usage WHERE day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') GROUP BY name), s AS (SELECT * FROM (SELECT 0 AS o, 'Phone' AS label, COALESCE((SELECT n FROM t WHERE name='phone'),0) AS n UNION ALL SELECT 1 AS o, 'Computer' AS label, COALESCE((SELECT n FROM t WHERE name='computer'),0) AS n)) SELECT label, CASE WHEN (SELECT SUM(n) FROM s)=0 THEN 0 ELSE 100.0*n/(SELECT SUM(n) FROM s) END AS n FROM s ORDER BY o",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "sizing": "auto"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "unit": "percent",
+     "decimals": 0,
+     "noValue": "No data",
+     "min": 0,
+     "max": 100
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 13,
+   "type": "table",
+   "title": "Every day in numbers",
+   "gridPos": {
+    "x": 0,
+    "y": 37,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT day AS \"Day\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='visit' AND u.day=d.day),0) AS \"Visitors\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_start' AND u.day=d.day),0) AS \"Started quiz\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_done' AND u.day=d.day),0) AS \"Finished quiz\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='matches' AND u.day=d.day),0) AS \"Saw matches\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='letter' AND u.day=d.day),0) AS \"Opened letter\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='applied' AND u.day=d.day),0) AS \"Applications\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='account' AND u.day=d.day),0) AS \"New accounts\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_text' AND u.day=d.day),0) AS \"AI texts\" FROM d ORDER BY day DESC",
+     "rawQueryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT day AS \"Day\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='visit' AND u.day=d.day),0) AS \"Visitors\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_start' AND u.day=d.day),0) AS \"Started quiz\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='quiz_done' AND u.day=d.day),0) AS \"Finished quiz\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='matches' AND u.day=d.day),0) AS \"Saw matches\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='letter' AND u.day=d.day),0) AS \"Opened letter\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='applied' AND u.day=d.day),0) AS \"Applications\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='account' AND u.day=d.day),0) AS \"New accounts\", COALESCE((SELECT SUM(n) FROM usage u WHERE u.name='ai_text' AND u.day=d.day),0) AS \"AI texts\" FROM d ORDER BY day DESC",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     }
     },
     "overrides": []
    }
