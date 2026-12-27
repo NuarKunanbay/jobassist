@@ -22,3 +22,13 @@ test('U-14 usage CSV: good lines are added up, wrong lines are named, download a
   assert.deepEqual(E.readUsage(E.writeUsage(r.rows)).rows, r.rows);
   for (const bad of ['2026-12-01,<b>,1', '2026-13-01,visit,1', '2026-12-01,visit,-1', 'visit', '']) assert.equal(E.readUsage(bad).errors.length, 1, bad);
 });
+
+test('G-01 Grafana copy holds only daily totals, keeps sample apart from live and ends today', () => {
+  const {DatabaseSync} = require('node:sqlite'), dir = require('node:fs').mkdtempSync(require('node:os').tmpdir() + '/ja-');
+  const src = new DatabaseSync(dir + '/a.db'); src.exec("CREATE TABLE stats (day TEXT, name TEXT, n INTEGER); INSERT INTO stats VALUES ('2026-12-27','visit',3)"); src.close();
+  for (let i = 0; i < 2; i++) require('node:child_process').execFileSync(process.execPath, ['--no-warnings', __dirname + '/../grafana/sync.js', 'once'], {env: {...process.env, DB_PATH: dir + '/a.db', OUT: dir + '/b.db', GROUP_FILE: ''}});
+  const out = new DatabaseSync(dir + '/b.db');
+  assert.deepEqual({...out.prepare("SELECT COUNT(*) c, SUM(n) n FROM usage WHERE source='live'").get()}, {c: 1, n: 3});
+  assert.equal(out.prepare("SELECT MAX(day) d FROM usage WHERE source='sample'").get().d, new Date().toISOString().slice(0, 10));
+  assert.deepEqual(out.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY 1").all().map(x => x.name), ['people', 'synced', 'usage']);
+});

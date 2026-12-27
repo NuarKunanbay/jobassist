@@ -1,0 +1,569 @@
+{
+ "uid": "jobassist-usage",
+ "title": "JobAssist: website usage",
+ "tags": [
+  "jobassist"
+ ],
+ "timezone": "utc",
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": false,
+ "refresh": "1m",
+ "time": {
+  "from": "now-29d",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "SELECT CASE '$source' WHEN 'sample' THEN 'SAMPLE DATA, made up to show how the dashboard works' ELSE 'Live numbers from the JobAssist website' END AS t",
+     "rawQueryText": "SELECT CASE '$source' WHEN 'sample' THEN 'SAMPLE DATA, made up to show how the dashboard works' ELSE 'Live numbers from the JobAssist website' END AS t",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false,
+     "fields": "/.*/"
+    },
+    "colorMode": "background_solid",
+    "graphMode": "none",
+    "textMode": "value",
+    "text": {
+     "valueSize": 22
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "mappings": [
+      {
+       "type": "regex",
+       "options": {
+        "pattern": "^SAMPLE.*",
+        "result": {
+         "color": "#F6CE50"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Visitors",
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit'",
+     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit'",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "New accounts",
+   "gridPos": {
+    "x": 6,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='account'",
+     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='account'",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Applications",
+   "gridPos": {
+    "x": 12,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='applied'",
+     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='applied'",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "AI texts written",
+   "gridPos": {
+    "x": 18,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='ai_text'",
+     "rawQueryText": "SELECT COALESCE(SUM(n),0) AS n FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='ai_text'",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "values": false
+    },
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Visitors by day",
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "time series",
+     "queryText": "SELECT CAST(strftime('%s',day) AS INTEGER) AS time, SUM(n) AS Visitors FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit' GROUP BY day ORDER BY day",
+     "rawQueryText": "SELECT CAST(strftime('%s',day) AS INTEGER) AS time, SUM(n) AS Visitors FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit' GROUP BY day ORDER BY day",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0,
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 100,
+      "lineWidth": 0,
+      "barWidthFactor": 0.7
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "type": "bargauge",
+   "title": "Where people stop",
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH e(k,label,o) AS (VALUES ('visit','Opened the site',0),('quiz_start','Started the quiz',1),('quiz_done','Finished the quiz',2),('matches','Looked at matches',3),('letter','Opened a letter',4),('applied','Saved an application',5)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('visit','Opened the site',0),('quiz_start','Started the quiz',1),('quiz_done','Finished the quiz',2),('matches','Looked at matches',3),('letter','Opened a letter',4),('applied','Saved an application',5)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "sizing": "auto"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 8,
+   "type": "bargauge",
+   "title": "Where visitors come from",
+   "gridPos": {
+    "x": 12,
+    "y": 15,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH e(k,label,o) AS (VALUES ('from_direct','Typed the address or an app',0),('from_search','Search',1),('from_social','Social networks',2),('from_site','Other sites',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('from_direct','Typed the address or an app',0),('from_search','Search',1),('from_social','Social networks',2),('from_site','Other sites',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "sizing": "auto"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 9,
+   "type": "bargauge",
+   "title": "Device",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 12,
+    "h": 6
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH e(k,label,o) AS (VALUES ('phone','Phone',0),('computer','Computer',1)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('phone','Phone',0),('computer','Computer',1)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "sizing": "auto"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "type": "bargauge",
+   "title": "Security and errors",
+   "gridPos": {
+    "x": 12,
+    "y": 24,
+    "w": 12,
+    "h": 6
+   },
+   "datasource": {
+    "type": "frser-sqlite-datasource",
+    "uid": "jobassist"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "frser-sqlite-datasource",
+      "uid": "jobassist"
+     },
+     "queryType": "table",
+     "queryText": "WITH e(k,label,o) AS (VALUES ('login_failed','Wrong passwords',0),('blocked','Blocked by limits',1),('ai_failed','AI requests that failed',2),('error','Server errors',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "rawQueryText": "WITH e(k,label,o) AS (VALUES ('login_failed','Wrong passwords',0),('blocked','Blocked by limits',1),('ai_failed','AI requests that failed',2),('error','Server errors',3)) SELECT label, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name=e.k),0) AS n FROM e ORDER BY o",
+     "timeColumns": [
+      "time"
+     ]
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    },
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "showUnfilled": true,
+    "valueMode": "text",
+    "sizing": "auto"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2A5F8A"
+     },
+     "min": 0
+    },
+    "overrides": []
+   }
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "source",
+    "label": "Data",
+    "type": "custom",
+    "query": "Live : live, Sample : sample",
+    "current": {
+     "text": "Live",
+     "value": "live",
+     "selected": true
+    },
+    "options": [
+     {
+      "text": "Live",
+      "value": "live",
+      "selected": true
+     },
+     {
+      "text": "Sample",
+      "value": "sample",
+      "selected": false
+     }
+    ]
+   }
+  ]
+ }
+}

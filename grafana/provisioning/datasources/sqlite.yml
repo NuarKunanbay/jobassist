@@ -1,0 +1,3 @@
+apiVersion: 1
+datasources:
+  - {name: JobAssist, uid: jobassist, type: frser-sqlite-datasource, access: proxy, isDefault: true, editable: false, jsonData: {path: /usage/usage.db}}

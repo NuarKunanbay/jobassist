@@ -3,226 +3,234 @@
 > node --test test/*.test.js
 
 TAP version 13
+# (node:32088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: U-01 remote-only user gets only remote vacancies (BUG-01)
 ok 1 - U-01 remote-only user gets only remote vacancies (BUG-01)
   ---
-  duration_ms: 1.386375
+  duration_ms: 1.104708
   type: 'test'
   ...
 # Subtest: U-02 city-only user gets no other city (BUG-01)
 ok 2 - U-02 city-only user gets no other city (BUG-01)
   ---
-  duration_ms: 0.155667
+  duration_ms: 0.193708
   type: 'test'
   ...
 # Subtest: U-03 scores are 0 to 100 and sorted
 ok 3 - U-03 scores are 0 to 100 and sorted
   ---
-  duration_ms: 0.766167
+  duration_ms: 0.797958
   type: 'test'
   ...
 # Subtest: U-04 perfect candidate gets 100 points
 ok 4 - U-04 perfect candidate gets 100 points
   ---
-  duration_ms: 0.131125
+  duration_ms: 0.172667
   type: 'test'
   ...
 # Subtest: U-05 wrong salary range is refused (UX-02)
 ok 5 - U-05 wrong salary range is refused (UX-02)
   ---
-  duration_ms: 0.109625
+  duration_ms: 0.13525
   type: 'test'
   ...
 # Subtest: U-06 vacancies outside the salary range are hidden
 ok 6 - U-06 vacancies outside the salary range are hidden
   ---
-  duration_ms: 0.067083
+  duration_ms: 0.0805
   type: 'test'
   ...
 # Subtest: U-07 every template letter fits on one page
 ok 7 - U-07 every template letter fits on one page
   ---
-  duration_ms: 0.437333
+  duration_ms: 0.476292
   type: 'test'
   ...
 # Subtest: U-14 a letter for a job board vacancy does not paste its description
 ok 8 - U-14 a letter for a job board vacancy does not paste its description
   ---
-  duration_ms: 0.087958
+  duration_ms: 0.089
   type: 'test'
   ...
 # Subtest: U-08 a long letter is shortened and keeps the signature
 ok 9 - U-08 a long letter is shortened and keeps the signature
   ---
-  duration_ms: 0.278834
+  duration_ms: 0.289208
   type: 'test'
   ...
 # Subtest: U-09 the letter key changes with the profile, not with the order of skills
 ok 10 - U-09 the letter key changes with the profile, not with the order of skills
   ---
-  duration_ms: 0.402875
+  duration_ms: 0.404958
   type: 'test'
   ...
 # Subtest: U-10 500 invitations take 5 working days
 ok 11 - U-10 500 invitations take 5 working days
   ---
-  duration_ms: 1.710083
+  duration_ms: 1.740334
   type: 'test'
   ...
 # Subtest: U-11 repeated and wrong emails are not planned (US-09)
 ok 12 - U-11 repeated and wrong emails are not planned (US-09)
   ---
-  duration_ms: 0.096166
+  duration_ms: 0.0815
   type: 'test'
   ...
 # Subtest: U-12 public holidays are skipped (US-09)
 ok 13 - U-12 public holidays are skipped (US-09)
   ---
-  duration_ms: 0.081125
+  duration_ms: 0.063375
   type: 'test'
   ...
 # Subtest: U-13 a vacancy without a salary is shown
 ok 14 - U-13 a vacancy without a salary is shown
   ---
-  duration_ms: 0.048959
+  duration_ms: 0.037542
   type: 'test'
   ...
 # Subtest: U-14 usage CSV: good lines are added up, wrong lines are named, download and upload give the same data
 ok 15 - U-14 usage CSV: good lines are added up, wrong lines are named, download and upload give the same data
   ---
-  duration_ms: 0.512584
+  duration_ms: 0.589083
   type: 'test'
   ...
-# (node:31678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: G-01 Grafana copy holds only daily totals, keeps sample apart from live and ends today
+ok 16 - G-01 Grafana copy holds only daily totals, keeps sample apart from live and ends today
+  ---
+  duration_ms: 133.791459
+  type: 'test'
+  ...
+# (node:32089) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: S-01 account: register, sign in, wrong password, sign out
-ok 16 - S-01 account: register, sign in, wrong password, sign out
+ok 17 - S-01 account: register, sign in, wrong password, sign out
   ---
-  duration_ms: 211.114375
+  duration_ms: 202.161666
   type: 'test'
   ...
 # Subtest: S-02 many wrong passwords are blocked
-ok 17 - S-02 many wrong passwords are blocked
+ok 18 - S-02 many wrong passwords are blocked
   ---
-  duration_ms: 390.888208
+  duration_ms: 377.569458
   type: 'test'
   ...
 # Subtest: S-03 one user can not see or change data of another
-ok 18 - S-03 one user can not see or change data of another
+ok 19 - S-03 one user can not see or change data of another
   ---
-  duration_ms: 83.889833
+  duration_ms: 78.591542
   type: 'test'
   ...
 # Subtest: S-04 a wrong profile is refused
-ok 19 - S-04 a wrong profile is refused
+ok 20 - S-04 a wrong profile is refused
   ---
-  duration_ms: 48.663167
+  duration_ms: 43.828125
   type: 'test'
   ...
 # Subtest: S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10)
-ok 20 - S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10)
+ok 21 - S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10)
   ---
-  duration_ms: 99.538666
+  duration_ms: 94.961167
   type: 'test'
   ...
 # Subtest: S-06 a changed profile gives a new letter (US-10)
-ok 21 - S-06 a changed profile gives a new letter (US-10)
+ok 22 - S-06 a changed profile gives a new letter (US-10)
   ---
-  duration_ms: 75.872458
+  duration_ms: 74.636541
   type: 'test'
   ...
 # AI: HTTP 500
 # Subtest: S-07 when AI fails the user gets a template that is labelled and not saved
-ok 22 - S-07 when AI fails the user gets a template that is labelled and not saved
+ok 23 - S-07 when AI fails the user gets a template that is labelled and not saved
   ---
-  duration_ms: 76.865542
+  duration_ms: 77.604166
   type: 'test'
   ...
 # Subtest: S-08 an application is emailed once, a second one is refused (US-08, US-13)
-ok 23 - S-08 an application is emailed once, a second one is refused (US-08, US-13)
+ok 24 - S-08 an application is emailed once, a second one is refused (US-08, US-13)
   ---
-  duration_ms: 61.007875
+  duration_ms: 59.775583
   type: 'test'
   ...
 # Resend: HTTP 500
 # Subtest: S-09 if the email fails the application is not shown as sent
-ok 24 - S-09 if the email fails the application is not shown as sent
+ok 25 - S-09 if the email fails the application is not shown as sent
   ---
-  duration_ms: 59.518875
+  duration_ms: 58.910625
   type: 'test'
   ...
 # Subtest: S-10 without email the application says "saved", not "sent"
-ok 25 - S-10 without email the application says "saved", not "sent"
+ok 26 - S-10 without email the application says "saved", not "sent"
   ---
-  duration_ms: 41.14475
+  duration_ms: 41.494375
   type: 'test'
   ...
 # Subtest: S-11 invitations are sent within the daily limit, only by agencies (US-09)
-ok 26 - S-11 invitations are sent within the daily limit, only by agencies (US-09)
+ok 27 - S-11 invitations are sent within the daily limit, only by agencies (US-09)
   ---
-  duration_ms: 106.667542
+  duration_ms: 144.731916
   type: 'test'
   ...
 # Subtest: S-12 agency vacancies: wrong lines are refused, good ones are published (US-11)
-ok 27 - S-12 agency vacancies: wrong lines are refused, good ones are published (US-11)
+ok 28 - S-12 agency vacancies: wrong lines are refused, good ones are published (US-11)
   ---
-  duration_ms: 45.570583
+  duration_ms: 45.381833
   type: 'test'
   ...
 # Subtest: S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11)
-ok 28 - S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11)
+ok 29 - S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11)
   ---
-  duration_ms: 4.638416
+  duration_ms: 5.161459
   type: 'test'
   ...
 # Subtest: S-14 deleting the account removes all personal data
-ok 29 - S-14 deleting the account removes all personal data
+ok 30 - S-14 deleting the account removes all personal data
   ---
-  duration_ms: 57.678708
+  duration_ms: 59.650833
   type: 'test'
   ...
 # Subtest: S-15 requests from forms on other sites are refused
-ok 30 - S-15 requests from forms on other sites are refused
+ok 31 - S-15 requests from forms on other sites are refused
   ---
-  duration_ms: 1.652
+  duration_ms: 1.589916
   type: 'test'
   ...
 # Subtest: S-16 the whole site has a daily AI limit
-ok 31 - S-16 the whole site has a daily AI limit
+ok 32 - S-16 the whole site has a daily AI limit
   ---
-  duration_ms: 93.740958
+  duration_ms: 97.909333
   type: 'test'
   ...
 # Subtest: S-17 login limits use the real visitor address, a made-up address does not help
-ok 32 - S-17 login limits use the real visitor address, a made-up address does not help
+ok 33 - S-17 login limits use the real visitor address, a made-up address does not help
   ---
-  duration_ms: 414.210334
+  duration_ms: 409.254208
   type: 'test'
   ...
 # Subtest: S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept
-ok 33 - S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept
+ok 34 - S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept
   ---
-  duration_ms: 50.279917
+  duration_ms: 44.472042
   type: 'test'
   ...
 # Subtest: S-19 a new password signs out other devices, easy passwords are refused
-ok 34 - S-19 a new password signs out other devices, easy passwords are refused
+ok 35 - S-19 a new password signs out other devices, easy passwords are refused
   ---
-  duration_ms: 224.507666
+  duration_ms: 224.059667
   type: 'test'
   ...
 # Subtest: S-20 other sites are refused and too many requests are stopped
-ok 35 - S-20 other sites are refused and too many requests are stopped
+ok 36 - S-20 other sites are refused and too many requests are stopped
   ---
-  duration_ms: 3.383208
+  duration_ms: 4.314625
   type: 'test'
   ...
-1..35
-# tests 35
+1..36
+# tests 36
 # suites 0
-# pass 35
+# pass 36
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2265.437
+# duration_ms 2248.513917
