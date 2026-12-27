@@ -120,7 +120,7 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
     'DELETE /api/me': (b, u, req, res) => { db.prepare('DELETE FROM users WHERE id=?').run(u.id); cookie(res, '', 0); return {}; },
     'PUT /api/profile': (b, u) => { const p = checkProfile(b); db.prepare('UPDATE users SET profile=? WHERE id=?').run(JSON.stringify(p), u.id); return p; },
     'POST /api/summary': (b, u) => { const p = myProfile(u), r = E.profile(p, liveJobs());
-      return aiText(u, 'summary' + JSON.stringify(p), () => callAI('Write a professional profile of this candidate in English, third person, 3 or 4 sentences: strengths first, then what to learn next.', {name: p.name, level: p.level, field: p.field, skills: p.skills, achievement: p.achievement, skillsToLearn: r.gaps.map(g => g.skill)}), () => r.summary); },
+      return aiText(u, 'summary' + JSON.stringify(p), () => callAI('Write a professional profile of this candidate in English, 3 or 4 sentences: strengths first, then what to learn next. Use the name or "they", never guess the gender.', {name: p.name, level: p.level, field: p.field, skills: p.skills, achievement: p.achievement, skillsToLearn: r.gaps.map(g => g.skill)}), () => r.summary); },
     'POST /api/letter': (b, u) => { const p = myProfile(u), {job} = oneJob(b.jobId), tone = b.tone === 'friendly' ? 'friendly' : 'formal';
       return aiText(u, E.letterKey(p, job.id, tone), async () => E.fitOnePage(await callAI(`Write a cover letter in English, ${tone} tone, under 1600 characters. End with the name of the candidate.`,
         {candidate: {name: p.name, level: p.level, skills: p.skills, achievement: p.achievement}, job: {title: job.title, company: job.company, about: job.about, skills: job.skills}}) + '\n' + p.email),
