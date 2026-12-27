@@ -2,13 +2,10 @@ services:
   - type: web
     name: jobassist
     runtime: docker
-    plan: starter # a permanent disk needs a paid plan, the free one loses all accounts
+    plan: free # demo only: no permanent disk, accounts are lost at each restart
     healthCheckPath: /healthz
-    disk: { name: data, mountPath: /data, sizeGB: 1 }
     envVars:
-      - { key: BASE_URL, sync: false }
+      - { key: DEMO, value: "1" }
       - { key: AI_BASE_URL, value: https://api.llmsrelay.com }
       - { key: AI_MODEL, value: claude-opus-5-5 }
       - { key: AI_API_KEY, sync: false }
-      - { key: RESEND_API_KEY, sync: false }
-      - { key: MAIL_FROM, sync: false }
