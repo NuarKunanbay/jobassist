@@ -96,11 +96,11 @@ test('S-17 login limits use the real visitor address, a made-up address does not
 });
 test('S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept', async t => {
   const s = await start({}, t), a = await s.user('a@example.com'), b = s.client();
-  for (let i = 0; i < 3; i++) await b('POST', '/api/event', {name: 'visit'});
+  for (let i = 0; i < 3; i++) await b('POST', '/api/event', {name: 'visit', phone: true, from: 'www.google.com'});
   assert.equal((await b('POST', '/api/event', {name: 'login_failed'})).code, 400);
   assert.equal((await b('GET', '/api/stats')).code, 401); assert.equal((await a('GET', '/api/stats')).code, 403);
   s.db.exec("UPDATE users SET role='admin'"); const r = (await a('GET', '/api/stats')).body;
-  assert.equal(r.rows.find(x => x.name === 'visit').n, 1); assert.equal(r.users, 1); assert.doesNotMatch(JSON.stringify(r), /example\.com|127\.0/);
+  assert.equal(r.rows.find(x => x.name === 'visit').n, 1); assert.equal(r.users, 1); for (const n of ['phone', 'from_search']) assert.equal(r.rows.find(x => x.name === n).n, 1); assert.doesNotMatch(JSON.stringify(r), /example\.com|127\.0/);
 });
 test('S-19 a new password signs out other devices, easy passwords are refused', async t => {
   const s = await start({}, t), a = await s.user('a@example.com'), b = s.client(); await b('POST', '/api/login', {email: 'a@example.com', password: 'test-only-pass'});

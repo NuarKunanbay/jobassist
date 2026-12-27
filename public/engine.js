@@ -99,6 +99,22 @@
     }
     return {valid, invalid, duplicates, days};
   }
-  const api = {LIMIT, locationOk, checkSalary, salaryOk, score, match, profile, fitOnePage, letter, letterKey, emailOk, planInvites};
+  // Usage data: the same names in the live statistics and in a CSV file.
+  const USAGE = ['visit','quiz_start','quiz_done','matches','letter','applied','account','phone','computer','from_direct','from_search','from_social','from_site','ai_text','ai_failed','login_failed','blocked','error'];
+  function readUsage(text) {
+    const rows = new Map(), errors = []; let note = '';
+    text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line, i) => {
+      line = line.trim(); if (line[0] === '#') { note = note || line.slice(1).trim(); return; }
+      if (!line || /^date[,;]event[,;]count$/i.test(line)) return;
+      const [day, name, n, more] = line.split(/[,;]/).map(x => x.trim());
+      if (more !== undefined || !/^\d{4}-\d\d-\d\d$/.test(day) || isNaN(Date.parse(day)) || !USAGE.includes(name) || !/^\d{1,9}$/.test(n)) return void errors.push(`Line ${i + 1} is not correct: ${line.slice(0, 60)}`);
+      const k = day + name; rows.set(k, {day, name, n: +n + (rows.has(k) ? rows.get(k).n : 0)});
+    });
+    const list = [...rows.values()].sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0);
+    if (!list.length && !errors.length) errors.push('The file has no data.');
+    return {rows: list, errors, note};
+  }
+  const writeUsage = rows => 'date,event,count\n' + rows.map(r => `${r.day},${r.name},${r.n}`).join('\n') + '\n';
+  const api = {LIMIT, USAGE, readUsage, writeUsage, locationOk, checkSalary, salaryOk, score, match, profile, fitOnePage, letter, letterKey, emailOk, planInvites};
   if (typeof module !== 'undefined') module.exports = api; else root.JAEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

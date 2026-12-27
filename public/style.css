@@ -77,6 +77,8 @@ input:hover,textarea:hover,select:hover{border-color:var(--lake)}input:focus,tex
 .ends{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin-bottom:28px}.steps{list-style:none;padding:0;margin:0}.steps li{margin-bottom:16px}.steps b{float:right;font-variant-numeric:tabular-nums}.steps .bar{height:12px}
 table{width:100%;border-collapse:collapse;margin-bottom:12px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--lake)}
 
+.tools{margin:0 0 34px}.filenote{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--sun);border-radius:10px;padding:14px 18px;margin-bottom:32px}.filenote p{margin:0}.filenote .link{color:var(--ink);font-weight:600}
+
 /* Messages */
 #toast{position:fixed;z-index:20;left:50%;bottom:28px;display:flex;align-items:center;gap:12px;transform:translate(-50%,140px);background:var(--ink);color:#fff;border-radius:12px;padding:14px 24px;opacity:0;transition:transform .4s var(--spring),opacity .2s;max-width:90vw;width:max-content;pointer-events:none}#toast.on{transform:translate(-50%,0);opacity:1}
 #toast .sunrays{width:48px;height:48px;flex:none}#toast line{stroke-width:4}#toast.win{font-size:19px;font-weight:650;padding:18px 28px}#toast.win .sunrays{animation:shineout .8s var(--spring) both}@keyframes shineout{from{transform:scale(0) rotate(-120deg)}}

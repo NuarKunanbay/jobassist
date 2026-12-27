@@ -41,7 +41,8 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
   function person(req, name) {
     if (saltDay !== today()) { saltDay = today(); salt = randomBytes(16).toString('hex'); seen.clear(); }
     const k = sha([salt, name, ip(req), req.headers['user-agent']].join('|'));
-    if (!seen.has(k) && seen.size < 100000) { seen.add(k); count(name); }
+    if (seen.has(k) || seen.size >= 100000) return false;
+    seen.add(k); count(name); return true;
   }
   async function sendMail(to, subject, text, replyTo) {
     db.prepare('INSERT INTO mail_log VALUES (?)').run(today()); // counted first, so parallel requests can not pass the limit
@@ -137,7 +138,12 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
       if (!await samePassword(x, b.password)) { count('login_failed'); throw new Fail(401, 'Wrong email or password.'); }
       startSession(res, x.id); return info(x);
     },
-    'POST /api/event': (b, u, req) => { if (!PAGE_EVENTS.includes(b.name)) throw new Fail(400, 'Unknown event.'); person(req, b.name); return {}; }
+    'POST /api/event': (b, u, req) => { if (!PAGE_EVENTS.includes(b.name)) throw new Fail(400, 'Unknown event.');
+      if (person(req, b.name) && b.name === 'visit') { // only the kind of device and the kind of source are kept
+        const from = String(b.from || ''); count(b.phone === true ? 'phone' : 'computer');
+        count(!from ? 'from_direct' : /(^|\.)(google|bing|yandex|duckduckgo|yahoo)\./.test(from) ? 'from_search' : /(^|\.)(t\.me|telegram\.org|instagram\.com|facebook\.com|linkedin\.com|vk\.com|x\.com|t\.co|whatsapp\.com)$/.test(from) ? 'from_social' : 'from_site');
+      }
+      return {}; }
   };
   const signedIn = {
     'POST /api/logout': (b, u, req, res) => { db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token(req))); cookie(res, '', 0); return {}; },
