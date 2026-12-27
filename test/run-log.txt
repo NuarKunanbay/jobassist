@@ -1,0 +1,44 @@
+JobAssist test run, 2026-12-27 17:46 +05, Node v22.23.5, macOS
+Command: npm test. The AI service, Resend and the vacancy source are simulated.
+✔ U-01 remote-only user gets only remote vacancies (BUG-01) (1.374667ms)
+✔ U-02 city-only user gets no other city (BUG-01) (0.164584ms)
+✔ U-03 scores are 0 to 100 and sorted (0.755ms)
+✔ U-04 perfect candidate gets 100 points (0.135583ms)
+✔ U-05 wrong salary range is refused (UX-02) (0.116125ms)
+✔ U-06 vacancies outside the salary range are hidden (0.066875ms)
+✔ U-07 every template letter fits on one page (0.438625ms)
+✔ U-14 a letter for a job board vacancy does not paste its description (0.078375ms)
+✔ U-08 a long letter is shortened and keeps the signature (0.286708ms)
+✔ U-09 the letter key changes with the profile, not with the order of skills (0.373542ms)
+✔ U-10 500 invitations take 5 working days (1.887584ms)
+✔ U-11 repeated and wrong emails are not planned (US-09) (0.082792ms)
+✔ U-12 public holidays are skipped (US-09) (0.062792ms)
+✔ U-13 a vacancy without a salary is shown (0.037167ms)
+(node:30060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ S-01 account: register, sign in, wrong password, sign out (201.67775ms)
+✔ S-02 many wrong passwords are blocked (377.06ms)
+✔ S-03 one user can not see or change data of another (79.261541ms)
+✔ S-04 a wrong profile is refused (42.73375ms)
+✔ S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10) (96.3955ms)
+✔ S-06 a changed profile gives a new letter (US-10) (75.069625ms)
+AI: HTTP 500
+✔ S-07 when AI fails the user gets a template that is labelled and not saved (77.292334ms)
+✔ S-08 an application is emailed once, a second one is refused (US-08, US-13) (60.515458ms)
+Resend: HTTP 500
+✔ S-09 if the email fails the application is not shown as sent (58.88925ms)
+✔ S-10 without email the application says "saved", not "sent" (42.294834ms)
+✔ S-11 invitations are sent within the daily limit, only by agencies (US-09) (105.72025ms)
+✔ S-12 agency vacancies: wrong lines are refused, good ones are published (US-11) (43.195458ms)
+✔ S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11) (4.5255ms)
+✔ S-14 deleting the account removes all personal data (58.909958ms)
+✔ S-15 requests from forms on other sites are refused (1.627792ms)
+✔ S-16 the whole site has a daily AI limit (95.705958ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1524.665209
