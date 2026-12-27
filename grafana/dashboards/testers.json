@@ -10,7 +10,7 @@
  "editable": false,
  "refresh": "",
  "time": {
-  "from": "now-29d",
+  "from": "now-30d",
   "to": "now"
  },
  "panels": [
