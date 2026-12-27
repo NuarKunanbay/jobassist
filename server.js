@@ -8,6 +8,8 @@ const { refreshJobs, replaceJobs, jobsFromCsv } = require('./jobs.js');
 
 const hash = promisify(scrypt), sha = s => createHash('sha256').update(s).digest('hex');
 const STATUSES = ['Sent','Interview','Offer','Closed'], DAY = 86400000;
+const COMMON = ['password','12345678','123456789','1234567890','qwertyui','qwerty123','password1','password123','11111111','00000000','iloveyou','jobassist'];
+const PAGE_EVENTS = ['visit','quiz_start','quiz_done','matches']; // sent by the page, the other numbers are counted here
 const FILES = {'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/data.js':['data.js','text/javascript'],'/engine.js':['engine.js','text/javascript'],'/app.js':['app.js','text/javascript'],'/icon.svg':['icon.svg','image/svg+xml']};
 class Fail extends Error { constructor(code, message) { super(message); this.code = code; } }
 
@@ -20,7 +22,8 @@ function openDb(file) {
     CREATE TABLE IF NOT EXISTS ai_texts (user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, key TEXT NOT NULL, text TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY (user_id, key));
     CREATE TABLE IF NOT EXISTS applications (user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, job_id TEXT NOT NULL, title TEXT NOT NULL, company TEXT NOT NULL, url TEXT, letter TEXT NOT NULL, status TEXT NOT NULL, delivery TEXT NOT NULL, date TEXT NOT NULL, PRIMARY KEY (user_id, job_id));
     CREATE TABLE IF NOT EXISTS invites (user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, email TEXT NOT NULL, send_on TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'planned', PRIMARY KEY (user_id, email));
-    CREATE TABLE IF NOT EXISTS mail_log (day TEXT NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS mail_log (day TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, name));`);
   return db;
 }
 
@@ -30,6 +33,16 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
   const mailOn = () => !!(env.RESEND_API_KEY && env.MAIL_FROM);
   const mailLeft = () => mailLimit - db.prepare('SELECT count(*) n FROM mail_log WHERE day=?').get(today()).n;
 
+  // Statistics: daily totals only. No cookie, no address and no account is stored with them.
+  const count = name => db.prepare('INSERT INTO stats VALUES (?,?,1) ON CONFLICT (day, name) DO UPDATE SET n=n+1').run(today(), name);
+  // Behind Tailscale every request comes from the proxy. It writes the real address last, earlier values can be invented by the visitor.
+  const ip = req => env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
+  const seen = new Set(); let salt = '', saltDay = ''; // shortcut: kept in memory, so a restart can count a person twice that day
+  function person(req, name) {
+    if (saltDay !== today()) { saltDay = today(); salt = randomBytes(16).toString('hex'); seen.clear(); }
+    const k = sha([salt, name, ip(req), req.headers['user-agent']].join('|'));
+    if (!seen.has(k) && seen.size < 100000) { seen.add(k); count(name); }
+  }
   async function sendMail(to, subject, text, replyTo) {
     db.prepare('INSERT INTO mail_log VALUES (?)').run(today()); // counted first, so parallel requests can not pass the limit
     const r = await fetch('https://api.resend.com/emails', {method: 'POST', signal: AbortSignal.timeout(20000), headers: {Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json'},
@@ -54,8 +67,8 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
       const used = db.prepare('SELECT count(*) n FROM ai_texts WHERE user_id=? AND created=?').get(user.id, today()).n;
       const all = db.prepare('SELECT count(*) n FROM ai_texts WHERE created=?').get(today()).n; // the key is shared, so the whole site has a limit too
       if (used >= 30 || all + running.size >= Number(env.AI_DAILY_LIMIT || 200)) return {text: fallback(), source: 'limit'};
-      running.set(id, make().then(text => { db.prepare('INSERT OR REPLACE INTO ai_texts VALUES (?,?,?,?)').run(user.id, key, text, today()); return {text, source: 'ai'}; })
-        .catch(e => { console.error(e.message); return {text: fallback(), source: 'failed'}; }).finally(() => running.delete(id)));
+      running.set(id, make().then(text => { db.prepare('INSERT OR REPLACE INTO ai_texts VALUES (?,?,?,?)').run(user.id, key, text, today()); count('ai_text'); return {text, source: 'ai'}; })
+        .catch(e => { console.error(e.message); count('ai_failed'); return {text: fallback(), source: 'failed'}; }).finally(() => running.delete(id)));
     }
     return running.get(id);
   }
@@ -77,10 +90,22 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
   const tries = new Map(); // shortcut: login attempts are counted in memory, move to the database with more than one server
   function limitTries(key, max = 10) {
     const t = now(), list = (tries.get(key) || []).filter(x => x > t - 15 * 60000);
-    if (list.length >= max) throw new Fail(429, 'Too many attempts. Try again in 15 minutes.');
+    if (list.length >= max) { count('blocked'); throw new Fail(429, 'Too many attempts. Try again in 15 minutes.'); }
     if (tries.size > 10000) tries.clear();
     tries.set(key, [...list, t]);
   }
+  const rate = new Map(); let rateMinute = 0;
+  function limitRate(req) { // a whole class can share one address
+    const m = Math.floor(now() / 60000), k = ip(req); if (m !== rateMinute) { rateMinute = m; rate.clear(); }
+    const n = (rate.get(k) || 0) + 1; rate.set(k, n);
+    if (n > Number(env.RATE_LIMIT || 1200)) { if (n === Number(env.RATE_LIMIT || 1200) + 1) count('blocked'); throw new Fail(429, 'Too many requests. Wait a minute.'); }
+  }
+  function checkPassword(pass, email) {
+    if (pass.length < 8 || pass.length > 200) throw new Fail(400, 'The password needs at least 8 characters.');
+    if (COMMON.includes(pass.toLowerCase()) || pass.toLowerCase() === email) throw new Fail(400, 'This password is easy to guess. Choose another one.');
+  }
+  const protect = async pass => { const s = randomBytes(16).toString('hex'); return s + ':' + (await hash(pass, s, 32)).toString('hex'); };
+  async function samePassword(x, pass) { const [s, h] = (x ? x.pass : 'none:' + '0'.repeat(64)).split(':'); return timingSafeEqual(await hash(String(pass || '').slice(0, 200), s, 32), Buffer.from(h, 'hex')) && !!x; }
   function startSession(res, id) {
     const token = randomBytes(32).toString('hex');
     db.prepare('DELETE FROM sessions WHERE expires < ?').run(now());
@@ -99,33 +124,40 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
     'GET /api/jobs': () => liveJobs(),
     'POST /api/register': async (b, u, req, res) => {
       const email = String(b.email || '').trim().toLowerCase(), pass = String(b.password || '');
-      limitTries('r' + req.socket.remoteAddress, 60); // a whole class can share one address
+      limitTries('r' + ip(req), 60); // a whole class can share one address
       if (!E.emailOk(email)) throw new Fail(400, 'Enter a correct email.');
-      if (pass.length < 8 || pass.length > 200) throw new Fail(400, 'The password needs at least 8 characters.');
-      const salt = randomBytes(16).toString('hex'), h = (await hash(pass, salt, 32)).toString('hex');
-      let id; try { id = db.prepare('INSERT INTO users (email, pass, created) VALUES (?,?,?)').run(email, salt + ':' + h, today()).lastInsertRowid; }
+      checkPassword(pass, email); const h = await protect(pass);
+      let id; try { id = db.prepare('INSERT INTO users (email, pass, created) VALUES (?,?,?)').run(email, h, today()).lastInsertRowid; }
       catch (e) { if (/UNIQUE/.test(e.message)) throw new Fail(409, 'This email already has an account. Sign in.'); throw e; }
-      startSession(res, id); return info(getUser(id));
+      person(req, 'account'); startSession(res, id); return info(getUser(id));
     },
     'POST /api/login': async (b, u, req, res) => {
-      const email = String(b.email || '').trim().toLowerCase(); limitTries(req.socket.remoteAddress + email);
-      const x = db.prepare('SELECT * FROM users WHERE email=?').get(email), [salt, h] = (x ? x.pass : 'none:' + '0'.repeat(64)).split(':');
-      const same = timingSafeEqual(await hash(String(b.password || '').slice(0, 200), salt, 32), Buffer.from(h, 'hex'));
-      if (!x || !same) throw new Fail(401, 'Wrong email or password.');
+      const email = String(b.email || '').trim().toLowerCase(); limitTries('l' + ip(req), 200); limitTries(ip(req) + email);
+      const x = db.prepare('SELECT * FROM users WHERE email=?').get(email);
+      if (!await samePassword(x, b.password)) { count('login_failed'); throw new Fail(401, 'Wrong email or password.'); }
       startSession(res, x.id); return info(x);
-    }
+    },
+    'POST /api/event': (b, u, req) => { if (!PAGE_EVENTS.includes(b.name)) throw new Fail(400, 'Unknown event.'); person(req, b.name); return {}; }
   };
   const signedIn = {
     'POST /api/logout': (b, u, req, res) => { db.prepare('DELETE FROM sessions WHERE token=?').run(sha(token(req))); cookie(res, '', 0); return {}; },
+    'PUT /api/password': async (b, u, req, res) => {
+      limitTries('p' + u.id); const next = String(b.next || ''); checkPassword(next, u.email);
+      if (!await samePassword(u, b.password)) { count('login_failed'); throw new Fail(400, 'The current password is wrong.'); }
+      db.prepare('UPDATE users SET pass=? WHERE id=?').run(await protect(next), u.id);
+      db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id); startSession(res, u.id); return {}; }, // every other device is signed out
+    'GET /api/stats': (b, u) => { if (u.role !== 'admin') throw new Fail(403, 'This page is for the JobAssist team.');
+      const from = new Date(now() - 29 * DAY).toISOString().slice(0, 10), n = t => db.prepare('SELECT count(*) n FROM ' + t).get().n;
+      return {today: today(), rows: db.prepare('SELECT day, name, n FROM stats WHERE day>=? ORDER BY day').all(from), users: n('users'), applications: n('applications')}; },
     'DELETE /api/me': (b, u, req, res) => { db.prepare('DELETE FROM users WHERE id=?').run(u.id); cookie(res, '', 0); return {}; },
     'PUT /api/profile': (b, u) => { const p = checkProfile(b); db.prepare('UPDATE users SET profile=? WHERE id=?').run(JSON.stringify(p), u.id); return p; },
     'POST /api/summary': (b, u) => { const p = myProfile(u), r = E.profile(p, liveJobs());
       return aiText(u, 'summary' + JSON.stringify(p), () => callAI('Write a professional profile of this candidate in English, 3 or 4 sentences: strengths first, then what to learn next. Use the name or "they", never guess the gender.', {name: p.name, level: p.level, field: p.field, skills: p.skills, achievement: p.achievement, skillsToLearn: r.gaps.map(g => g.skill)}), () => r.summary); },
-    'POST /api/letter': (b, u) => { const p = myProfile(u), {job} = oneJob(b.jobId), tone = b.tone === 'friendly' ? 'friendly' : 'formal';
+    'POST /api/letter': (b, u, req) => { const p = myProfile(u), {job} = oneJob(b.jobId), tone = b.tone === 'friendly' ? 'friendly' : 'formal'; person(req, 'letter');
       return aiText(u, E.letterKey(p, job.id, tone), async () => E.fitOnePage(await callAI(`Write a cover letter in English, ${tone} tone, under 1600 characters. End with the name of the candidate.`,
         {candidate: {name: p.name, level: p.level, skills: p.skills, achievement: p.achievement}, job: {title: job.title, company: job.company, about: job.about, skills: job.skills}}) + '\n' + p.email),
         () => E.letter(p, {job, ...E.score(p, job)}, tone)); },
-    'POST /api/applications': async (b, u) => {
+    'POST /api/applications': async (b, u, req) => {
       const p = myProfile(u), {job, contact} = oneJob(b.jobId), letter = String(b.letter || '').trim();
       if (!letter || letter.length > E.LIMIT) throw new Fail(400, `The letter must have 1 to ${E.LIMIT} characters.`);
       const byMail = contact && mailOn();
@@ -134,7 +166,7 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
       if (!r.changes) throw new Fail(409, 'You already applied for this vacancy.');
       if (byMail) try { await sendMail(contact, `Application: ${job.title}, ${p.name}`, letter, p.email); }
       catch (e) { console.error(e.message); db.prepare('DELETE FROM applications WHERE user_id=? AND job_id=?').run(u.id, job.id); throw new Fail(502, 'The email was not sent. Try again.'); }
-      return apps(u);
+      person(req, 'applied'); return apps(u);
     },
     'PUT /api/applications': (b, u) => { if (!STATUSES.includes(b.status)) throw new Fail(400, 'Unknown status.');
       if (!db.prepare('UPDATE applications SET status=? WHERE user_id=? AND job_id=?').run(b.status, u.id, String(b.id)).changes) throw new Fail(404, 'No such application.'); return apps(u); },
@@ -171,9 +203,14 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
   }
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()'); res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    if (base.startsWith('https')) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     const url = req.url.split('?')[0], reply = (code, x) => { res.writeHead(code, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(x)); };
     try {
+      limitRate(req);
+      const from = req.headers.origin; // a page on another site can not act for a signed-in user
+      if (req.method !== 'GET' && from && from !== new URL(base).origin && from.split('://')[1] !== req.headers.host) throw new Fail(403, 'Wrong site.');
       if (req.method === 'GET' && Object.hasOwn(FILES, url)) { const [f, type] = FILES[url]; res.writeHead(200, {'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-cache'}); return res.end(fs.readFileSync(path.join(__dirname, 'public', f))); }
       const name = req.method + ' ' + url, t = token(req);
       const u = t && db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?').get(sha(t), now());
@@ -181,22 +218,28 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
       if (!run) throw new Fail(404, 'Not found.');
       if (!Object.hasOwn(open, name) && !u) throw new Fail(401, 'Sign in first.');
       reply(200, await run(req.method === 'GET' ? {} : await body(req), u, req, res));
-    } catch (e) { if (!(e instanceof Fail)) console.error(e); reply(e instanceof Fail ? e.code : 500, {error: e instanceof Fail ? e.message : 'Server error. Try again.'}); }
+    } catch (e) { if (!(e instanceof Fail)) { console.error(e); try { count('error'); } catch (x) {} } reply(e instanceof Fail ? e.code : 500, {error: e instanceof Fail ? e.message : 'Server error. Try again.'}); }
   });
+  server.requestTimeout = 30000; server.maxConnections = 1000;
   return {server, sendInvites};
 }
 
 if (require.main === module) {
   if (fs.existsSync(path.join(__dirname, '.env'))) process.loadEnvFile(path.join(__dirname, '.env'));
   const db = openDb(process.env.DB_PATH || path.join(__dirname, 'jobassist.db'));
-  if (process.argv[2] === 'make-agency') {
-    const n = db.prepare("UPDATE users SET role='agency' WHERE email=?").run(String(process.argv[3]).toLowerCase()).changes;
-    console.log(n ? 'Done: this account is an agency now.' : 'No account with this email. Create it on the site first.'); process.exit(n ? 0 : 1);
+  const role = {'make-agency': 'agency', 'make-admin': 'admin'}[process.argv[2]];
+  if (role) {
+    const n = db.prepare('UPDATE users SET role=? WHERE email=?').run(role, String(process.argv[3]).toLowerCase()).changes;
+    console.log(n ? `Done: the role of this account is ${role} now.` : 'No account with this email. Create it on the site first.'); process.exit(n ? 0 : 1);
   }
   const {server, sendInvites} = createApp({db}), port = process.env.PORT || 3000;
   const jobs = () => refreshJobs(db).then(n => console.log(n + ' real vacancies loaded'), e => console.error('Vacancies were not updated:', e.message));
   server.listen(port, () => console.log('JobAssist: http://localhost:' + port));
   jobs(); setInterval(jobs, DAY / 4);
+  if (process.env.BACKUP_DIR) { // one copy for each day of the week, so deleted data leaves the copies after 7 days
+    const backup = () => { const f = path.join(process.env.BACKUP_DIR, `backup-${new Date().getUTCDay()}.db`); try { fs.rmSync(f, {force: true}); db.prepare('VACUUM INTO ?').run(f); fs.chmodSync(f, 0o600); } catch (e) { console.error('Backup failed:', e.message); } };
+    backup(); setInterval(backup, DAY / 4);
+  }
   sendInvites(); setInterval(() => sendInvites().catch(console.error), 10 * 60000);
 }
 module.exports = {createApp, openDb};

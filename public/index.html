@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JobAssist: real jobs that fit you</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>JobAssist: real jobs that fit you</title>
 <meta name="description" content="Answer six questions, see real vacancies open to people in Kazakhstan, and prepare a cover letter for each one."><meta name="theme-color" content="#0a5f8a">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head><body>
-<header><div><button class="logo" data-go="home"><img src="icon.svg" width="32" height="32" alt="">JobAssist</button>
-<nav aria-label="Main"><button data-go="quiz">Quiz</button><button data-go="profile">Profile</button><button data-go="matches">Matches</button><button data-go="apps">Applications</button><button data-go="agency">Agency</button><button data-go="settings">Settings</button><button data-go="login" id="account">Sign in</button></nav></div></header>
+<header><div><button class="logo" data-go="home"><img src="icon.svg" width="34" height="34" alt="">JobAssist</button>
+<nav aria-label="Main">
+<button data-go="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M10 6h10M4 12h2M10 12h10M4 18h2M10 18h6"/></svg>Quiz</button>
+<button data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Profile</button>
+<button data-go="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Matches</button>
+<button data-go="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-8 18-3-8-7-3zM21 3 10 13"/></svg>Applications</button></nav>
+<div class="side"><button data-go="agency" id="agencytab" hidden>Agency</button><button data-go="stats" id="statstab" hidden>Statistics</button><button data-go="login" id="account">Sign in</button></div></div></header>
 <main id="app"><section class="center"><p role="status">Loading vacancies</p><noscript>JobAssist needs JavaScript.</noscript></section></main>
-<footer><div><span>JobAssist, a student project</span><button class="link" data-go="privacy">Privacy</button><a href="https://himalayas.app" target="_blank" rel="noopener">Remote jobs from Himalayas</a></div></footer>
+<footer><div><span>JobAssist, a student project</span><button class="link" data-go="agency" id="agencylink">For agencies</button><button class="link" data-go="settings">Settings</button><button class="link" data-go="privacy">Privacy</button><a href="https://himalayas.app" target="_blank" rel="noopener">Remote jobs from Himalayas</a></div></footer>
+<dialog id="ask" aria-labelledby="asktext"><h2 id="asktext"></h2><p id="askmore"></p><div class="row"><button class="ghost" id="askno">Keep it</button><button class="danger" id="askyes"></button></div></dialog>
 <div id="toast" role="status"></div><script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

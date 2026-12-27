@@ -88,3 +88,30 @@ test('S-13 real vacancy feed: fields, salary in tenge, old list stays on failure
 test('S-14 deleting the account removes all personal data', async t => { const s = await start(AI, t), c = await s.user('a@example.com'); await c('POST', '/api/letter', {jobId: 'J06'}); await c('POST', '/api/applications', {jobId: 'J06', letter: 'x'}); assert.equal((await c('DELETE', '/api/me')).code, 200); for (const x of ['users', 'sessions', 'ai_texts', 'applications']) assert.equal(s.db.prepare('SELECT count(*) n FROM ' + x).get().n, 0, x); });
 test('S-15 requests from forms on other sites are refused', async t => { const s = await start({}, t); assert.equal((await fetch(s.base + '/api/login', {method: 'POST', body: 'a=1', headers: {'content-type': 'application/x-www-form-urlencoded'}})).status, 415); });
 test('S-16 the whole site has a daily AI limit', async t => { const s = await start({...AI, AI_DAILY_LIMIT: '1'}, t), a = await s.user('a@example.com'), b = await s.user('b@example.com'); assert.equal((await a('POST', '/api/letter', {jobId: 'J06'})).body.source, 'ai'); assert.equal((await b('POST', '/api/letter', {jobId: 'J06'})).body.source, 'limit'); assert.equal(s.calls.ai.length, 1); });
+test('S-17 login limits use the real visitor address, a made-up address does not help', async t => {
+  const s = await start({TRUST_PROXY: '1'}, t);
+  const go = (ip, fake) => fetch(s.base + '/api/login', {method: 'POST', headers: {'content-type': 'application/json', 'x-forwarded-for': `${fake}, ${ip}`}, body: '{"email":"x@example.com","password":"nope"}'}).then(r => r.status);
+  for (let i = 0; i < 10; i++) assert.equal(await go('5.5.5.5', '1.1.1.' + i), 401);
+  assert.equal(await go('5.5.5.5', '1.1.1.99'), 429); assert.equal(await go('6.6.6.6', '1.1.1.1'), 401);
+});
+test('S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept', async t => {
+  const s = await start({}, t), a = await s.user('a@example.com'), b = s.client();
+  for (let i = 0; i < 3; i++) await b('POST', '/api/event', {name: 'visit'});
+  assert.equal((await b('POST', '/api/event', {name: 'login_failed'})).code, 400);
+  assert.equal((await b('GET', '/api/stats')).code, 401); assert.equal((await a('GET', '/api/stats')).code, 403);
+  s.db.exec("UPDATE users SET role='admin'"); const r = (await a('GET', '/api/stats')).body;
+  assert.equal(r.rows.find(x => x.name === 'visit').n, 1); assert.equal(r.users, 1); assert.doesNotMatch(JSON.stringify(r), /example\.com|127\.0/);
+});
+test('S-19 a new password signs out other devices, easy passwords are refused', async t => {
+  const s = await start({}, t), a = await s.user('a@example.com'), b = s.client(); await b('POST', '/api/login', {email: 'a@example.com', password: 'test-only-pass'});
+  assert.equal((await a('PUT', '/api/password', {password: 'wrong', next: 'another-test-pass'})).code, 400);
+  assert.equal((await a('PUT', '/api/password', {password: 'test-only-pass', next: 'password123'})).code, 400);
+  assert.equal((await a('PUT', '/api/password', {password: 'test-only-pass', next: 'another-test-pass'})).code, 200);
+  assert.equal((await a('GET', '/api/me')).body.user.email, 'a@example.com'); assert.equal((await b('GET', '/api/me')).body.user, null);
+  assert.equal((await s.client()('POST', '/api/login', {email: 'a@example.com', password: 'another-test-pass'})).code, 200);
+});
+test('S-20 other sites are refused and too many requests are stopped', async t => {
+  const s = await start({RATE_LIMIT: '3', BASE_URL: 'https://jobs.example'}, t), ev = origin => fetch(s.base + '/api/event', {method: 'POST', headers: {'content-type': 'application/json', origin}, body: '{"name":"visit"}'});
+  assert.equal((await ev('https://evil.example')).status, 403); assert.equal((await ev('https://jobs.example')).status, 200);
+  const r = await fetch(s.base + '/'); assert.match(r.headers.get('strict-transport-security'), /max-age/); assert.equal((await fetch(s.base + '/')).status, 429);
+});

@@ -1,44 +1,222 @@
-JobAssist test run, 2026-12-27 17:51 +05, Node v22.23.5, macOS
-Command: npm test. The AI service, Resend and the vacancy source are simulated.
-✔ U-01 remote-only user gets only remote vacancies (BUG-01) (1.045792ms)
-✔ U-02 city-only user gets no other city (BUG-01) (0.124625ms)
-✔ U-03 scores are 0 to 100 and sorted (0.715458ms)
-✔ U-04 perfect candidate gets 100 points (0.129583ms)
-✔ U-05 wrong salary range is refused (UX-02) (0.106666ms)
-✔ U-06 vacancies outside the salary range are hidden (0.071667ms)
-✔ U-07 every template letter fits on one page (0.431084ms)
-✔ U-14 a letter for a job board vacancy does not paste its description (0.078709ms)
-✔ U-08 a long letter is shortened and keeps the signature (0.294208ms)
-✔ U-09 the letter key changes with the profile, not with the order of skills (0.3695ms)
-✔ U-10 500 invitations take 5 working days (1.624667ms)
-✔ U-11 repeated and wrong emails are not planned (US-09) (0.076417ms)
-✔ U-12 public holidays are skipped (US-09) (0.058458ms)
-✔ U-13 a vacancy without a salary is shown (0.03575ms)
-(node:30271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-✔ S-01 account: register, sign in, wrong password, sign out (202.532209ms)
-✔ S-02 many wrong passwords are blocked (371.102292ms)
-✔ S-03 one user can not see or change data of another (79.951875ms)
-✔ S-04 a wrong profile is refused (44.238541ms)
-✔ S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10) (93.738209ms)
-✔ S-06 a changed profile gives a new letter (US-10) (71.066417ms)
-AI: HTTP 500
-✔ S-07 when AI fails the user gets a template that is labelled and not saved (73.731084ms)
-✔ S-08 an application is emailed once, a second one is refused (US-08, US-13) (59.429792ms)
-Resend: HTTP 500
-✔ S-09 if the email fails the application is not shown as sent (60.656334ms)
-✔ S-10 without email the application says "saved", not "sent" (51.162458ms)
-✔ S-11 invitations are sent within the daily limit, only by agencies (US-09) (105.098792ms)
-✔ S-12 agency vacancies: wrong lines are refused, good ones are published (US-11) (44.242ms)
-✔ S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11) (4.331458ms)
-✔ S-14 deleting the account removes all personal data (57.942042ms)
-✔ S-15 requests from forms on other sites are refused (1.405ms)
-✔ S-16 the whole site has a daily AI limit (94.619542ms)
-ℹ tests 30
-ℹ suites 0
-ℹ pass 30
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 1514.056541
+
+> test
+> node --test test/*.test.js
+
+TAP version 13
+# Subtest: U-01 remote-only user gets only remote vacancies (BUG-01)
+ok 1 - U-01 remote-only user gets only remote vacancies (BUG-01)
+  ---
+  duration_ms: 1.203875
+  type: 'test'
+  ...
+# Subtest: U-02 city-only user gets no other city (BUG-01)
+ok 2 - U-02 city-only user gets no other city (BUG-01)
+  ---
+  duration_ms: 0.156875
+  type: 'test'
+  ...
+# Subtest: U-03 scores are 0 to 100 and sorted
+ok 3 - U-03 scores are 0 to 100 and sorted
+  ---
+  duration_ms: 0.72875
+  type: 'test'
+  ...
+# Subtest: U-04 perfect candidate gets 100 points
+ok 4 - U-04 perfect candidate gets 100 points
+  ---
+  duration_ms: 0.125041
+  type: 'test'
+  ...
+# Subtest: U-05 wrong salary range is refused (UX-02)
+ok 5 - U-05 wrong salary range is refused (UX-02)
+  ---
+  duration_ms: 0.114083
+  type: 'test'
+  ...
+# Subtest: U-06 vacancies outside the salary range are hidden
+ok 6 - U-06 vacancies outside the salary range are hidden
+  ---
+  duration_ms: 0.070875
+  type: 'test'
+  ...
+# Subtest: U-07 every template letter fits on one page
+ok 7 - U-07 every template letter fits on one page
+  ---
+  duration_ms: 0.43325
+  type: 'test'
+  ...
+# Subtest: U-14 a letter for a job board vacancy does not paste its description
+ok 8 - U-14 a letter for a job board vacancy does not paste its description
+  ---
+  duration_ms: 0.078833
+  type: 'test'
+  ...
+# Subtest: U-08 a long letter is shortened and keeps the signature
+ok 9 - U-08 a long letter is shortened and keeps the signature
+  ---
+  duration_ms: 0.296875
+  type: 'test'
+  ...
+# Subtest: U-09 the letter key changes with the profile, not with the order of skills
+ok 10 - U-09 the letter key changes with the profile, not with the order of skills
+  ---
+  duration_ms: 0.372
+  type: 'test'
+  ...
+# Subtest: U-10 500 invitations take 5 working days
+ok 11 - U-10 500 invitations take 5 working days
+  ---
+  duration_ms: 1.673709
+  type: 'test'
+  ...
+# Subtest: U-11 repeated and wrong emails are not planned (US-09)
+ok 12 - U-11 repeated and wrong emails are not planned (US-09)
+  ---
+  duration_ms: 0.079541
+  type: 'test'
+  ...
+# Subtest: U-12 public holidays are skipped (US-09)
+ok 13 - U-12 public holidays are skipped (US-09)
+  ---
+  duration_ms: 0.061458
+  type: 'test'
+  ...
+# Subtest: U-13 a vacancy without a salary is shown
+ok 14 - U-13 a vacancy without a salary is shown
+  ---
+  duration_ms: 0.038042
+  type: 'test'
+  ...
+# (node:31165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: S-01 account: register, sign in, wrong password, sign out
+ok 15 - S-01 account: register, sign in, wrong password, sign out
+  ---
+  duration_ms: 204.094292
+  type: 'test'
+  ...
+# Subtest: S-02 many wrong passwords are blocked
+ok 16 - S-02 many wrong passwords are blocked
+  ---
+  duration_ms: 377.162917
+  type: 'test'
+  ...
+# Subtest: S-03 one user can not see or change data of another
+ok 17 - S-03 one user can not see or change data of another
+  ---
+  duration_ms: 78.970584
+  type: 'test'
+  ...
+# Subtest: S-04 a wrong profile is refused
+ok 18 - S-04 a wrong profile is refused
+  ---
+  duration_ms: 44.221334
+  type: 'test'
+  ...
+# Subtest: S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10)
+ok 19 - S-05 same letter is one AI request, also for two clicks and after a new sign in (US-10)
+  ---
+  duration_ms: 92.704709
+  type: 'test'
+  ...
+# Subtest: S-06 a changed profile gives a new letter (US-10)
+ok 20 - S-06 a changed profile gives a new letter (US-10)
+  ---
+  duration_ms: 74.7785
+  type: 'test'
+  ...
+# AI: HTTP 500
+# Subtest: S-07 when AI fails the user gets a template that is labelled and not saved
+ok 21 - S-07 when AI fails the user gets a template that is labelled and not saved
+  ---
+  duration_ms: 78.221792
+  type: 'test'
+  ...
+# Subtest: S-08 an application is emailed once, a second one is refused (US-08, US-13)
+ok 22 - S-08 an application is emailed once, a second one is refused (US-08, US-13)
+  ---
+  duration_ms: 59.943167
+  type: 'test'
+  ...
+# Resend: HTTP 500
+# Subtest: S-09 if the email fails the application is not shown as sent
+ok 23 - S-09 if the email fails the application is not shown as sent
+  ---
+  duration_ms: 58.381959
+  type: 'test'
+  ...
+# Subtest: S-10 without email the application says "saved", not "sent"
+ok 24 - S-10 without email the application says "saved", not "sent"
+  ---
+  duration_ms: 41.437709
+  type: 'test'
+  ...
+# Subtest: S-11 invitations are sent within the daily limit, only by agencies (US-09)
+ok 25 - S-11 invitations are sent within the daily limit, only by agencies (US-09)
+  ---
+  duration_ms: 107.0605
+  type: 'test'
+  ...
+# Subtest: S-12 agency vacancies: wrong lines are refused, good ones are published (US-11)
+ok 26 - S-12 agency vacancies: wrong lines are refused, good ones are published (US-11)
+  ---
+  duration_ms: 45.681916
+  type: 'test'
+  ...
+# Subtest: S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11)
+ok 27 - S-13 real vacancy feed: fields, salary in tenge, old list stays on failure (US-11)
+  ---
+  duration_ms: 4.655375
+  type: 'test'
+  ...
+# Subtest: S-14 deleting the account removes all personal data
+ok 28 - S-14 deleting the account removes all personal data
+  ---
+  duration_ms: 56.999583
+  type: 'test'
+  ...
+# Subtest: S-15 requests from forms on other sites are refused
+ok 29 - S-15 requests from forms on other sites are refused
+  ---
+  duration_ms: 1.612167
+  type: 'test'
+  ...
+# Subtest: S-16 the whole site has a daily AI limit
+ok 30 - S-16 the whole site has a daily AI limit
+  ---
+  duration_ms: 93.697416
+  type: 'test'
+  ...
+# Subtest: S-17 login limits use the real visitor address, a made-up address does not help
+ok 31 - S-17 login limits use the real visitor address, a made-up address does not help
+  ---
+  duration_ms: 401.868709
+  type: 'test'
+  ...
+# Subtest: S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept
+ok 32 - S-18 statistics: one person counts once a day, only the team sees them, nothing personal is kept
+  ---
+  duration_ms: 45.342209
+  type: 'test'
+  ...
+# Subtest: S-19 a new password signs out other devices, easy passwords are refused
+ok 33 - S-19 a new password signs out other devices, easy passwords are refused
+  ---
+  duration_ms: 224.836125
+  type: 'test'
+  ...
+# Subtest: S-20 other sites are refused and too many requests are stopped
+ok 34 - S-20 other sites are refused and too many requests are stopped
+  ---
+  duration_ms: 3.382083
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2200.377375
