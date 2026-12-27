@@ -1,6 +1,7 @@
 FROM node:22-slim
 WORKDIR /app
 COPY . .
-RUN mkdir -p /data
+RUN mkdir -p /data && chown node:node /data
+USER node
 ENV DB_PATH=/data/jobassist.db
 CMD ["node", "server.js"]

@@ -26,7 +26,7 @@ function openDb(file) {
 
 function createApp({db, env = process.env, fetch = globalThis.fetch, now = () => Date.now()}) {
   const today = () => new Date(now()).toISOString().slice(0, 10);
-  const mailLimit = Number(env.DAILY_EMAIL_LIMIT || 100), base = env.BASE_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:3000';
+  const mailLimit = Number(env.DAILY_EMAIL_LIMIT || 100), base = env.BASE_URL || 'http://localhost:3000';
   const mailOn = () => !!(env.RESEND_API_KEY && env.MAIL_FROM);
   const mailLeft = () => mailLimit - db.prepare('SELECT count(*) n FROM mail_log WHERE day=?').get(today()).n;
 
@@ -65,7 +65,7 @@ function createApp({db, env = process.env, fetch = globalThis.fetch, now = () =>
   const oneJob = id => { const r = db.prepare('SELECT data, contact FROM jobs WHERE id=?').get(String(id)); if (!r) throw new Fail(404, 'This vacancy is closed.'); return {job: jobRow(r), contact: r.contact}; };
   const apps = u => db.prepare('SELECT job_id id, title, company, url, letter, status, delivery, date FROM applications WHERE user_id=? ORDER BY date, rowid').all(u.id);
   const myProfile = u => { if (!u.profile) throw new Fail(400, 'Finish the quiz first.'); return JSON.parse(u.profile); };
-  const info = u => ({user: u ? {email: u.email, role: u.role} : null, profile: u && u.profile ? JSON.parse(u.profile) : null, apps: u ? apps(u) : [], ai: !!env.AI_API_KEY, mail: mailOn(), demo: env.DEMO === '1'});
+  const info = u => ({user: u ? {email: u.email, role: u.role} : null, profile: u && u.profile ? JSON.parse(u.profile) : null, apps: u ? apps(u) : [], ai: !!env.AI_API_KEY, mail: mailOn()});
 
   function checkProfile(p) {
     const s = (v, n) => typeof v === 'string' && v.length <= n;
