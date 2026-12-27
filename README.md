@@ -13,7 +13,7 @@ Needs Node 22.13 or newer. There is nothing to install.
 - **Online, browser version:** GitHub Pages, built by `.github/workflows/site.yml` after each push and every 6 hours. No accounts, AI or email, data stays in the browser of the visitor.
 - **Online, full version:** a Docker container with a volume on `/data`. Put the keys and `BASE_URL` in `.env` on the server, never in this repository. Update with `git pull && ./deploy.sh`.
 - **Statistics:** create an account, then run `node server.js make-admin email@example.com` (in Docker: `docker exec jobassist node server.js make-admin ...`). A Statistics page appears with visitors, the steps where people stop, where visitors come from, phone or computer, AI use and blocked attempts. The page can download its numbers as CSV and open a CSV file (`date,event,count`); data from a file is always marked and never mixes with live numbers. It keeps daily totals only: no cookies, no IP addresses, no names. The browser version has no statistics.
-- **Grafana:** `./grafana/deploy.sh` starts it on port 3311 next to the full version. A small helper copies only the daily totals to a separate file every minute, so Grafana never sees accounts or letters. Choose "Live" or "Sample" at the top; sample data has a yellow banner.
+- **Grafana:** `./grafana/deploy.sh` starts it on port 3311 next to the full version. A small helper copies only the daily totals to a separate file every minute, so Grafana never sees accounts or letters.
 
 ## Security
 

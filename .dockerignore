@@ -2,4 +2,3 @@
 .git
 *.db*
 dist
-grafana/group.csv

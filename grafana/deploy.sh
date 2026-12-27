@@ -5,8 +5,7 @@ cd "$(dirname "$0")"
 docker volume create jobassist-usage >/dev/null
 docker run --rm --user root -v jobassist-usage:/out jobassist chown node:node /out
 docker rm -f jobassist-sync jobassist-grafana >/dev/null 2>&1 || true
-touch group.csv # optional: kind,label,people. Totals only, never names. Not in git.
-docker run -d --name jobassist-sync --restart unless-stopped --network none -v jobassist-data:/data -v jobassist-usage:/out -v "$PWD/group.csv:/group.csv:ro" -e GROUP_FILE=/group.csv \
+docker run -d --name jobassist-sync --restart unless-stopped --network none -v jobassist-data:/data -v jobassist-usage:/out \
   --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m --pids-limit 50 jobassist node grafana/sync.js
 docker run -d --name jobassist-grafana --restart unless-stopped -p 127.0.0.1:3311:3000 --memory 512m --cpus 1 --cap-drop ALL --security-opt no-new-privileges \
   -v jobassist-usage:/usage:ro -v "$PWD/provisioning:/etc/grafana/provisioning:ro" -v "$PWD/dashboards:/dashboards:ro" \
