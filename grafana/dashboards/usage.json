@@ -301,8 +301,8 @@
       "uid": "jobassist"
      },
      "queryType": "time series",
-     "queryText": "SELECT CAST(strftime('%s',day) AS INTEGER) AS time, SUM(n) AS Visitors FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit' GROUP BY day ORDER BY day",
-     "rawQueryText": "SELECT CAST(strftime('%s',day) AS INTEGER) AS time, SUM(n) AS Visitors FROM usage WHERE source='$source' AND day BETWEEN date($__from/1000,'unixepoch') AND date($__to/1000,'unixepoch') AND name='visit' GROUP BY day ORDER BY day",
+     "queryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND name='visit' AND usage.day=d.day),0) AS Visitors FROM d ORDER BY day",
+     "rawQueryText": "WITH RECURSIVE d(day) AS (SELECT date($__from/1000,'unixepoch') UNION ALL SELECT date(day,'+1 day') FROM d WHERE day < date($__to/1000,'unixepoch')) SELECT CAST(strftime('%s',day) AS INTEGER) AS time, COALESCE((SELECT SUM(n) FROM usage WHERE source='$source' AND name='visit' AND usage.day=d.day),0) AS Visitors FROM d ORDER BY day",
      "timeColumns": [
       "time"
      ]
