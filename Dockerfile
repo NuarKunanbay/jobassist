@@ -1,4 +1,4 @@
-FROM node:22-slim
+FROM node:26-slim
 WORKDIR /app
 COPY . .
 RUN mkdir -p /data && chown node:node /data
